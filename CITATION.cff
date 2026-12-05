@@ -2,7 +2,9 @@ cff-version: 1.2.0
 message: "If you use this material, please cite it as below."
 title: "Three open problems with computational evidence and Lean 4 statements: self-avoiding walks, Goldbach partitions, Markov numbers"
 authors:
-  - name: "aicentercomm"
+  - family-names: "Yoon"
+    given-names: "Sihyun"
+    alias: "aicentercomm"
 date-released: 2026-12-05
 url: "https://github.com/aicentercomm/open-problems"
 repository-code: "https://github.com/aicentercomm/open-problems"

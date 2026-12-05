@@ -2,7 +2,7 @@
 
 Self-avoiding walks, Goldbach partitions, Markov numbers.
 
-> These problems were drafted in conversation with an AI system (Claude) and then re-examined in a separate session by computation and literature search. The numerical evidence can be reproduced with the code in this repository. The literature search was limited to web search, so the statements may already be known. Pointers to prior work or counterexamples are welcome. Posted by aicentercomm, December 2026.
+> These problems were drafted in conversation with an AI system (Claude) and then re-examined in a separate session by computation and literature search. The numerical evidence can be reproduced with the code in this repository. The literature search was limited to web search, so the statements may already be known. Pointers to prior work or counterexamples are welcome. Posted by Sihyun Yoon (GitHub: aicentercomm), December 2026.
 
 한국어 안내: [README.ko.md](README.ko.md)
 

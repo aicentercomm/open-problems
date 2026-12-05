@@ -6,7 +6,7 @@ This repository has two licenses.
 
 Applies to the files in `code/` and `lean/`.
 
-Copyright (c) 2026 aicentercomm
+Copyright (c) 2026 Sihyun Yoon
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
