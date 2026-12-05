@@ -1,0 +1,434 @@
+% Compile with: xelatex open-problems.tex  (twice)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fontspec}
+\setmonofont{DejaVu Sans Mono}[Scale=0.76]
+\newfontfamily\scriptfallback{DejaVu Math TeX Gyre}[Scale=0.76]
+\usepackage{newunicodechar}
+\newunicodechar{𝓝}{{\scriptfallback\char"1D4DD}}
+\usepackage{booktabs}
+\usepackage{fancyvrb}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem*{conjA}{Conjecture A}
+\newtheorem*{conjC}{Conjecture C}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{definition}
+\newtheorem*{questionB}{Question B}
+\newtheorem*{glr}{GLR conjecture}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\repo}{\url{https://github.com/aicentercomm/open-problems}}
+
+\title{Three open problems with computational evidence\\ and Lean 4 statements:\\[2pt]
+\large self-avoiding walks, Goldbach partitions, Markov numbers}
+\author{aicentercomm\thanks{GitHub: \url{https://github.com/aicentercomm}. The problems were drafted and
+re-examined with the AI system Claude (Anthropic); see Section~\ref{sec:how}.}}
+\date{5 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We state two conjectures and one question, each with reproducible numerical evidence and a formal
+statement in Lean~4 with Mathlib.
+(A)~Let $c_n$ be the number of $n$-step self-avoiding walks on $\Z^2$ and $\mu$ the connective
+constant. We conjecture that $c_{n+1}\ge \mu\, c_n$ for every $n\ge 1$. This would imply
+$c_{n+1}/c_n\to\mu$, which is not proved. The inequality holds for all $78$ ratios available from the
+published enumeration, and it is proved for $n\le 34$ and $n=36$ by a rigorous upper bound on $\mu$.
+(B)~We ask whether a Goldbach partition of an even integer $n$ can be found deterministically in time
+polynomial in $\log n$ whenever one exists. A conjecture of Granville, van de Lune and te Riele implies
+a positive answer, and so does $\mathrm{P}=\mathrm{NP}$; a positive answer, together with the Goldbach
+property for powers of two, gives deterministic polynomial-time construction of primes.
+(C)~We conjecture that the only pairs of distinct Markov numbers at distance at most $4$ are
+$\{1,2\}$, $\{2,5\}$ and $\{1,5\}$. This holds for all $3{,}834{,}392$ Markov triples with largest entry
+at most $10^{2000}$.
+The problems were drafted and then re-examined with an AI system. The literature search was limited to
+web search, so the statements may already be known.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{Summary}
+This note records three problems that we could not find stated in the literature, with the evidence we
+have for each. Problems A and C are conjectures. Problem B is a question that links existing
+conjectures; it is not presented as a new hard problem in its own right.
+
+Every number quoted below comes either from a cited source or from a program in the repository
+\begin{center}\repo\end{center}
+which also holds the output logs and the Lean file of Section~\ref{sec:lean}.
+
+\subsection{How this note was produced}\label{sec:how}
+The problems were drafted in conversation with an AI system (Claude, Anthropic). They were then
+re-examined in a separate session of the same system, which was instructed to look for errors rather
+than to defend the drafts. That session recomputed the numerical claims with its own programs, checked
+the reductions, searched the web for prior statements, and compiled the formal statements. Five drafts
+were examined. Two were discarded, and the three given here were kept, two of them after revision.
+
+The review was carried out by an AI system and is not a substitute for peer review. The search for prior
+work was a web search, which is weaker than a search of the specialist literature. Pointers to prior
+work, counterexamples and corrections are welcome through the issue tracker of the repository.
+
+\section{Problem A: a monotonicity conjecture for self-avoiding walks}
+
+\subsection{Setting}
+An $n$-step self-avoiding walk on the square lattice $\Z^2$ is a sequence of $n+1$ distinct lattice points,
+starting at the origin, in which consecutive points are at Euclidean distance~$1$. Let $c_n$ be the number
+of such walks, so that $c_0=1$, $c_1=4$, $c_2=12$, $c_3=36$, $c_4=100$. The limit
+$\mu=\lim_{n\to\infty}c_n^{1/n}$ exists and is called the connective constant.
+
+The following facts are known.
+\begin{itemize}[nosep]
+\item $c_n\ge\mu^n$ for every $n$ \cite{madras,bdgs}.
+\item $c_{n+1}\ge c_n$ (O'Brien; see \cite{bdgs}).
+\item $c_{n+2}/c_n\to\mu^2$ (Kesten, 1963). The limit $c_{n+1}/c_n\to\mu$ is not proved on $\Z^2$
+\cite{madras,grimmett}.
+\item The exact value of $\mu$ is not known. The numerical estimate is $\mu\approx 2.63815853032790$, and
+the rigorous bounds are $2.62002\le\mu<2.662342426$ \cite{couronne}.
+\end{itemize}
+
+\subsection{The conjecture}
+\begin{conjA}
+For every $n\ge 1$, $c_{n+1}\ge\mu\,c_n$. Equivalently, the sequence $c_n/\mu^n$ is non-decreasing for
+$n\ge 1$.
+\end{conjA}
+
+\begin{proposition}\label{prop:A}
+If Conjecture~A holds, then $c_{n+1}/c_n\to\mu$.
+\end{proposition}
+\begin{proof}
+Write $r_n=c_{n+1}/c_n$. By Kesten's theorem $r_n r_{n+1}=c_{n+2}/c_n\to\mu^2$. The conjecture gives
+$r_n\ge\mu$ and $r_{n+1}\ge\mu$ for $n\ge 1$, hence
+\[
+\mu\;\le\; r_n\;=\;\frac{r_n r_{n+1}}{r_{n+1}}\;\le\;\frac{r_n r_{n+1}}{\mu}\;\longrightarrow\;\mu .
+\qedhere
+\]
+\end{proof}
+
+\subsection{Evidence}
+The values of $c_n$ are published for $0\le n\le 79$ \cite{oeis}, which gives the ratios $r_n$ for
+$1\le n\le 78$. Direct enumeration with our own program reproduces the table for $n\le 25$
+($c_{25}=123{,}481{,}354{,}908$).
+
+\begin{itemize}
+\item Every ratio $r_n$ with $1\le n\le 78$ is at least $2.6494$. The smallest is $r_{77}=2.649415$, which
+exceeds the numerical estimate of $\mu$ by more than $0.011$.
+\item Since $\mu<2.662342426$ \cite{couronne}, the inequality $c_{n+1}\ge\mu\,c_n$ is proved for every $n$
+with $r_n\ge 2.662342426$, that is, for $1\le n\le 34$ and $n=36$. The older bound
+$\mu\le 2.679192495$ \cite{pt} alone gives $1\le n\le 18$ and $n=20,22$.
+\item In the table, $r_n$ decreases strictly along the even values of $n$ and along the odd values of $n$,
+and for odd $n\ge 3$ it is smaller than both of its neighbours.
+\item The data agree with the predicted asymptotic form $c_n\sim A\,\mu^n n^{11/32}$ \cite{guttmann}, under
+which $n\,(r_n/\mu-1)\to 11/32=0.34375$. With the numerical estimate of $\mu$, this quantity equals $0.3447$
+at $n=78$ (Table~\ref{tab:saw}).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rcc@{\qquad\qquad}rcc}
+\toprule
+$n$ & $r_n$ & $n\,(r_n/\mu-1)$ & $n$ & $r_n$ & $n\,(r_n/\mu-1)$\\
+\midrule
+10 & 2.727710 & 0.3394 & 11 & 2.701194 & 0.2628\\
+20 & 2.683317 & 0.3423 & 21 & 2.675417 & 0.2966\\
+34 & 2.664841 & 0.3439 & 35 & 2.661776 & 0.3133\\
+36 & 2.663366 & 0.3440 & 37 & 2.660601 & 0.3148\\
+40 & 2.660857 & 0.3442 & 41 & 2.658572 & 0.3172\\
+60 & 2.653309 & 0.3446 & 61 & 2.652217 & 0.3251\\
+76 & 2.650123 & 0.3447 & 77 & 2.649415 & 0.3285\\
+78 & 2.649816 & 0.3447 &    &          &       \\
+\bottomrule
+\end{tabular}
+\caption{Ratios $r_n=c_{n+1}/c_n$ from the published table of $c_n$, for selected even $n$ (left) and odd $n$
+(right). The last column uses the numerical estimate $\mu\approx 2.63815853032790$.}
+\label{tab:saw}
+\end{table}
+
+\subsection{Caveats}
+For most $n\ge 35$ the check compares $r_n$ with a numerical estimate of $\mu$ and is therefore not rigorous.
+We did not find the inequality of Conjecture~A stated as a conjecture. The book by Madras and Slade
+on self-avoiding walks was not consulted, and the statement may be known to specialists.
+
+\section{Problem B: polynomial-time search for Goldbach partitions}
+
+\subsection{The question}
+A Goldbach partition of an even integer $n\ge 4$ is a pair of primes $p,q$ with $p+q=n$.
+
+\begin{questionB}
+Is there a deterministic algorithm that, given an even integer $n\ge 4$ in binary, outputs a Goldbach
+partition of $n$ whenever one exists, in time polynomial in $\log n$?
+\end{questionB}
+
+The question does not assume the Goldbach conjecture. The algorithm has to succeed only on inputs that
+have a partition; on other inputs its output is arbitrary.
+
+\subsection{Connections}
+For an even $n\ge 4$ that has a Goldbach partition, let $p(n)$ be the least prime $p$ such that $n-p$ is
+prime.
+
+\begin{glr}[Granville, van de Lune and te Riele, 1989; see {\cite[Section 3]{shevelev}}]
+$p(n)=O(\log^2 n\,\log\log n)$.
+\end{glr}
+
+\begin{proposition}\label{prop:B1}
+Suppose there is a constant $C$ such that $p(n)\le C\log^2 n\,\log\log n$ for every even $n\ge 4$ that has a
+Goldbach partition. Then the answer to Question~B is yes.
+\end{proposition}
+\begin{proof}
+On input $n$, test $m=2,3,4,\dots$ up to $C\log^2 n\,\log\log n$ in increasing order, and output $(m,n-m)$ for
+the first $m$ such that $m$ and $n-m$ are both prime; if there is none, output anything. Primality of an
+integer below $n$ can be decided deterministically in time polynomial in $\log n$, and the number of
+candidates is polynomial in $\log n$. If $n$ has a partition, the hypothesis guarantees that $m=p(n)$ is reached.
+\end{proof}
+
+The hypothesis of Proposition~\ref{prop:B1} follows from the GLR conjecture: the finitely many $n$ below the
+threshold implicit in the $O$-notation are absorbed by enlarging $C$.
+
+\begin{proposition}\label{prop:B2}
+If $\mathrm{P}=\mathrm{NP}$, then the answer to Question~B is yes. Consequently, a negative answer to
+Question~B would imply $\mathrm{P}\ne\mathrm{NP}$.
+\end{proposition}
+\begin{proof}
+Consider the set $L$ of triples $(n,a,b)$, written in binary, such that some prime $p$ with $a\le p\le b$ has
+$n-p$ prime. $L$ is in NP: the prime $p$ is a certificate, checked by two primality tests. If
+$\mathrm{P}=\mathrm{NP}$ then $L$ is decidable in polynomial time. Given $n$, ask whether $(n,2,n/2)\in L$. If
+not, $n$ has no partition. If so, halve the interval repeatedly, keeping a half that still belongs to $L$;
+after $O(\log n)$ queries the interval is a single prime $p$ with $n-p$ prime.
+\end{proof}
+
+\begin{proposition}\label{prop:B3}
+Suppose that the answer to Question~B is yes and that $2^k$ has a Goldbach partition for every $k\ge 2$. Then
+there is a deterministic algorithm that, given $k\ge 2$, outputs a prime in $[2^{k-1},2^k)$ in time polynomial
+in $k$.
+\end{proposition}
+\begin{proof}
+Run the algorithm of Question~B on $n=2^k$. It outputs primes $p\le q$ with $p+q=2^k$, so
+$2^{k-1}\le q<2^k$. Output $q$.
+\end{proof}
+
+Deterministic construction of a $k$-bit prime in time polynomial in $k$ is the open problem studied in the
+Polymath4 project \cite{polymath4}.
+
+\subsection{Evidence}
+\begin{itemize}
+\item Every even $n$ with $4\le n\le 4\cdot 10^9$ has a Goldbach partition with $p(n)\le 1861$. The maximum is
+attained at $n=1{,}847{,}133{,}842$.
+\item In the same range the largest value of $p(n)/(\ln n)^2$ is $4.3004$, at $n=721{,}013{,}438$ with
+$p(n)=1789$. Up to $10^8$ the largest value is $3.4109$. The ratio grows with the range and should not be read
+as a constant bound.
+\item According to the literature, $p(n)\le 9781$ for every even $n\le 4\cdot 10^{18}$
+\cite[Section 7]{pandey}.
+\end{itemize}
+
+\subsection{Nature of the question, and caveats}
+Question~B connects existing conjectures. The only routes to a positive answer that we know of are a
+number-theoretic result of the strength of the GLR conjecture, or $\mathrm{P}=\mathrm{NP}$. We did not find the
+question in the literature.
+
+\section{Problem C: near pairs of Markov numbers}
+
+\subsection{Setting}
+A Markov triple is a triple of positive integers $a\le b\le c$ with
+\[
+a^2+b^2+c^2=3abc .
+\]
+A Markov number is the largest entry of a Markov triple. The Markov numbers begin
+$1$, $2$, $5$, $13$, $29$, $34$, $89$, \dots{} The triples $(1,1,1)$ and $(1,1,2)$ are called singular. By Markov's classical
+theorem, every other Markov triple is obtained from $(1,2,5)$ by repeated application of the two moves
+\[
+(a,b,c)\mapsto(a,c,3ac-b),\qquad (a,b,c)\mapsto(b,c,3bc-a).
+\]
+
+The uniqueness conjecture (Frobenius, 1913) states that each Markov number is the largest entry of exactly
+one Markov triple. It is open \cite{bittmann}.
+
+\begin{lemma}\label{lem:C}
+If two distinct Markov numbers differ by less than $5$, their difference is $1$, $3$ or $4$.
+\end{lemma}
+\begin{proof}
+Odd Markov numbers are congruent to $1$ modulo $4$, and even Markov numbers are congruent to $2$ modulo $32$
+\cite{zhang}. Two odd Markov numbers therefore differ by a multiple of $4$, two even ones by a multiple of
+$32$, and an odd and an even one by an odd number. So the difference $2$ does not occur.
+\end{proof}
+
+The pairs $\{1,2\}$, $\{2,5\}$ and $\{1,5\}$ have differences $1$, $3$ and $4$. All three values allowed by
+Lemma~\ref{lem:C} occur, so congruence conditions of this kind cannot rule out further pairs.
+
+\subsection{The conjecture}
+\begin{conjC}
+The only pairs of distinct Markov numbers that differ by at most $4$ are $\{1,2\}$, $\{2,5\}$ and $\{1,5\}$.
+\end{conjC}
+
+Conjecture~C and the uniqueness conjecture are separate statements: the first concerns distinct
+Markov numbers, the second concerns distinct triples with the same largest entry. Together they say that the
+largest entries of the Markov triples, from $5$ on, are pairwise at least $5$ apart. The gap $5$ occurs
+between $29$ and $34$, so the threshold $4$ is the largest for which no further pair appears.
+
+\subsection{Evidence}
+We generated every Markov triple with largest entry at most $10^{E}$ for $E=300,1000,2000$
+(Table~\ref{tab:markov}). In each range no two triples share a largest entry, and no two largest entries
+that are at least $5$ differ by less than $5$. The six smallest gaps between consecutive largest entries are
+$5$ $(29,34)$, $8$ $(5,13)$, $16$ $(13,29)$, $25$ $(169,194)$, $39$ $(194,233)$ and $55$ $(34,89)$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrl}
+\toprule
+largest entry at most & Markov triples & comparison\\
+\midrule
+$10^{300}$ & $86{,}518$ & exact integers\\
+$10^{1000}$ & $959{,}047$ & exact integers\\
+$10^{2000}$ & $3{,}834{,}392$ & residues modulo $2^{61}-1$\\
+\bottomrule
+\end{tabular}
+\caption{Ranges checked for Conjecture~C. The counts include the two singular triples.}
+\label{tab:markov}
+\end{table}
+
+For $E=2000$ only the residues of the largest entries modulo $P=2^{61}-1$ were kept. If two integers differ
+by at most $4$, their residues differ by at most $4$ modulo $P$. No two of the $3{,}834{,}390$ residues of
+non-singular triples are that close, which proves the statement for the whole range. In the range
+$E\le 1000$ the odd largest entries are all congruent to $1$ modulo $4$ and the even ones to $2$ modulo $32$,
+in agreement with \cite{zhang}.
+
+The published verification range for the uniqueness conjecture that we found quoted is $10^{140}$
+\cite{taoyang}.
+
+\begin{remark}
+In Table~\ref{tab:markov} the number of triples is close to proportional to $E^2$: the counts for $E=1000$
+and $E=300$ have quotient $11.09$ against $(10/3)^2=11.11$, and those for $E=2000$ and $E=1000$ have quotient
+$4.00$. Integers chosen at random with this density would be expected to form only finitely many pairs at
+bounded distance. This makes Conjecture~C plausible, but it is a heuristic and not a structural
+reason, and it does not single out the threshold $4$.
+\end{remark}
+
+\subsection{Caveats}
+The conjecture is an observation from computation. We know of no structural reason for it, and we do not know
+whether it can be proved independently of the uniqueness conjecture. We did not find it in the literature.
+
+\section{Formal statements}\label{sec:lean}
+The file \texttt{lean/OpenProblems.lean} in the repository states the three problems in Lean~4 with Mathlib.
+It was checked on 5 December 2026 with the Lean~4 web editor (\url{https://live.lean-lang.org}, ``Latest
+Mathlib'', Lean v4.37.0-rc2) and compiled without errors. A deliberately false statement appended to the
+same file was rejected, which shows that the checker processed the file to the end. Only statements are
+given; nothing is proved.
+
+{\small
+\begin{Verbatim}[frame=single,framesep=6pt]
+import Mathlib
+
+open Filter Topology
+
+def IsSAW (n : ℕ) (w : Fin (n + 1) → ℤ × ℤ) : Prop :=
+  w 0 = (0, 0) ∧ Function.Injective w ∧
+  ∀ i : Fin n, |(w i.succ).1 - (w i.castSucc).1| + |(w i.succ).2 - (w i.castSucc).2| = 1
+
+noncomputable def sawCount (n : ℕ) : ℕ :=
+  {w : Fin (n + 1) → ℤ × ℤ | IsSAW n w}.ncard
+
+/-- Conjecture A -/
+def SAWMonotonicity : Prop :=
+  ∃ μ : ℝ, Tendsto (fun n : ℕ => (sawCount n : ℝ) ^ ((1 : ℝ) / (n : ℝ))) atTop (𝓝 μ) ∧
+    ∀ n : ℕ, 1 ≤ n → μ * (sawCount n : ℝ) ≤ (sawCount (n + 1) : ℝ)
+
+/-- Question B -/
+def GoldbachSearchInPolyTime : Prop :=
+  ∃ f : ℕ → ℕ,
+    Nonempty (Turing.TM2ComputableInPolyTime
+      Computability.encodeNat Computability.encodeNat f) ∧
+    ∀ n : ℕ, 4 ≤ n → Even n → (∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n) →
+      (f n).Prime ∧ (n - f n).Prime
+
+def MarkovTriple (a b c : ℕ) : Prop :=
+  0 < a ∧ a ≤ b ∧ b ≤ c ∧ a ^ 2 + b ^ 2 + c ^ 2 = 3 * a * b * c
+
+def IsMarkovNumber (m : ℕ) : Prop := ∃ a b : ℕ, MarkovTriple a b m
+
+/-- Frobenius' uniqueness conjecture, for reference -/
+def MarkovUniqueness : Prop :=
+  ∀ a b a' b' c : ℕ, MarkovTriple a b c → MarkovTriple a' b' c → a = a' ∧ b = b'
+
+/-- Conjecture C -/
+def MarkovNearPairs : Prop :=
+  ∀ m m' : ℕ, IsMarkovNumber m → IsMarkovNumber m' → m < m' → m' ≤ m + 4 →
+    (m = 1 ∧ m' = 2) ∨ (m = 2 ∧ m' = 5) ∨ (m = 1 ∧ m' = 5)
+\end{Verbatim}
+}
+
+The listing omits the comments and the four sanity checks of the file. Three remarks on the formalisation:
+\begin{itemize}[nosep]
+\item In \texttt{GoldbachSearchInPolyTime} the output is the single prime $p=f(n)$, with $q=n-p$. Input and
+output are encoded in binary, so the time bound is polynomial in $\log n$.
+\item The value of \texttt{sawCount n} was not computed inside Lean. The definition was compared with the
+usual one by reading it.
+\item In other versions of Mathlib the arguments of \texttt{Turing.TM2ComputableInPolyTime} may have a
+different form.
+\end{itemize}
+
+\section{Reproducibility}
+The repository contains four programs and their output as run on 5 December 2026.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+program & computes & result\\
+\midrule
+\texttt{saw\_enumerate.c} & $c_n$ for $n\le 25$ by depth-first enumeration & agrees with \cite{oeis}\\
+\texttt{saw\_ratios.py} & ratios $r_n$, $1\le n\le 78$, from \cite{oeis} & $\min r_n=r_{77}=2.649415$\\
+\texttt{goldbach\_min\_prime.c} & $p(n)$ for even $n\le 4\cdot10^9$ & $\max p(n)=1861$\\
+\texttt{markov\_gaps.py} & Markov triples up to $10^{2000}$ & no gap below $5$ from $5$ on\\
+\bottomrule
+\end{tabular}
+\end{center}
+The programs need a C compiler and Python~3 with its standard library. Each run takes between a few seconds
+and a few minutes on one core. The Goldbach run uses about $250$~MB of memory and the exact Markov run for
+$E=1000$ about $700$~MB.
+
+\section{Limitations}
+\begin{itemize}
+\item \emph{Novelty.} No statement of Conjecture~A, Question~B or Conjecture~C was
+found by web search. This does not show that they are new.
+\item \emph{Rigour of the evidence.} For Conjecture~A the cases $n\le 34$ and $n=36$ are proved;
+the remaining cases up to $n=78$ rest on a numerical estimate of $\mu$. For Question~B the computation
+supports the GLR-type bound in a finite range only. For Conjecture~C the check is exhaustive up to
+$10^{2000}$ and says nothing beyond.
+\item \emph{Review.} Propositions~\ref{prop:A}--\ref{prop:B3} and Lemma~\ref{lem:C} are short, and the review
+found no error in them. They have not been through peer review.
+\end{itemize}
+
+\begin{thebibliography}{99}
+\bibitem{madras} N.~Madras, A pattern theorem for lattice clusters, arXiv:math/9902161 (1999).
+\url{https://arxiv.org/abs/math/9902161}
+\bibitem{bdgs} R.~Bauerschmidt, H.~Duminil-Copin, J.~Goodman and G.~Slade, Lectures on self-avoiding walks,
+arXiv:1206.2092 (2012). \url{https://arxiv.org/abs/1206.2092}
+\bibitem{grimmett} G.~R.~Grimmett, Harry Kesten's work in probability theory, arXiv:2004.03861 (2020).
+\url{https://arxiv.org/abs/2004.03861}
+\bibitem{couronne} O.~Couronné, New upper bound for the connective constant for square-lattice self-avoiding
+walks, arXiv:2211.16146 (2022). \url{https://arxiv.org/abs/2211.16146}
+\bibitem{oeis} OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, sequence A001411: number of
+$n$-step self-avoiding walks on the square lattice. \url{https://oeis.org/A001411}
+\bibitem{pt} A.~Pönitz and P.~Tittmann, Improved upper bounds for self-avoiding walks in $\mathbb{Z}^d$,
+Electronic Journal of Combinatorics 7 (2000), R21.
+\url{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v7i1r21/pdf}
+\bibitem{guttmann} A.~J.~Guttmann, Self-avoiding walks and polygons -- an overview, arXiv:1212.3448 (2012).
+\url{https://arxiv.org/abs/1212.3448}
+\bibitem{shevelev} V.~Shevelev, Binary additive problems: theorems of Landau and Hardy--Littlewood type,
+arXiv:0902.1046 (2009). \url{https://arxiv.org/abs/0902.1046}
+\bibitem{polymath4} T.~Tao, Proposal: deterministic way to find primes, Polymath4 (2009).
+\url{https://polymathprojects.org/2009/07/27/proposal-deterministic-way-to-find-primes/}
+\bibitem{pandey} T.~Pandey, An intermediate conjecture between Goldbach and Dubner, arXiv:2608.02381 (2026).
+\url{https://arxiv.org/abs/2608.02381}
+\bibitem{bittmann} L.~Bittmann, P.~Jouteur, E.~Kantarcı Oğuz, M.~Molander and E.~Yıldırım, A mirror
+deformation of Markov numbers, arXiv:2602.14802 (2026). \url{https://arxiv.org/abs/2602.14802}
+\bibitem{zhang} Y.~Zhang, Congruence and uniqueness of certain Markoff numbers, arXiv:math/0612620 (2006).
+\url{https://arxiv.org/abs/math/0612620}
+\bibitem{taoyang} T.~Tao and B.~Yang, Markov's equation is not partition regular, arXiv:2510.10151 (2025).
+\url{https://arxiv.org/abs/2510.10151}
+\end{thebibliography}
+
+\end{document}

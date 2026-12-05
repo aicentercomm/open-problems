@@ -1,0 +1,26 @@
+records of p(n) with p >= 300:
+  n = 113672  p = 313
+  n = 128168  p = 331
+  n = 194428  p = 359
+  n = 194470  p = 383
+  n = 413572  p = 389
+  n = 503222  p = 523
+  n = 1077422  p = 601
+  n = 3526958  p = 727
+  n = 3807404  p = 751
+  n = 10759922  p = 829
+  n = 24106882  p = 929
+  n = 27789878  p = 997
+  n = 37998938  p = 1039
+  n = 60119912  p = 1093
+up to 100000000: max p(n) = 1093 at n = 60119912 ; max p/(ln n)^2 = 3.4109 at n = 37998938 (p = 1039) ; even n without partition: 0
+  n = 113632822  p = 1163
+  n = 187852862  p = 1321
+  n = 335070838  p = 1427
+  n = 419911924  p = 1583
+  n = 721013438  p = 1789
+up to 1000000000: max p(n) = 1789 at n = 721013438 ; max p/(ln n)^2 = 4.3004 at n = 721013438 (p = 1789) ; even n without partition: 0
+  n = 1847133842  p = 1861
+up to 2000000000: max p(n) = 1861 at n = 1847133842 ; max p/(ln n)^2 = 4.3004 at n = 721013438 (p = 1789) ; even n without partition: 0
+up to 4000000000: max p(n) = 1861 at n = 1847133842 ; max p/(ln n)^2 = 4.3004 at n = 721013438 (p = 1789) ; even n without partition: 0
+FINAL N = 4000000000: max p(n) = 1861 at n = 1847133842 ; max p/(ln n)^2 = 4.3004 at n = 721013438 (p = 1789) ; even n without partition: 0

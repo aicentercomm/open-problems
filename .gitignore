@@ -1,0 +1,10 @@
+build/
+saw_enumerate
+goldbach_min_prime
+b001411.txt
+__pycache__/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

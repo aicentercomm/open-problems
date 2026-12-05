@@ -1,0 +1,4 @@
+largest entry <= 10^2000: 3834390 non-singular triples, 3834392 Markov triples in total
+pairs of largest entries whose residues mod 2^61-1 differ by at most 4: 0
+=> no repeated largest entry and no gap below 5 among largest entries >= 5
+time: 95.4 s

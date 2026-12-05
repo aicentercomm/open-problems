@@ -1,0 +1,13 @@
+largest entry <= 10^300: 86516 non-singular triples, 86518 Markov triples in total
+repeated largest entries: 0
+gaps below 5 among largest entries >= 5: 0
+smallest gaps (gap, c, c'):
+  5  between 29 and 34
+  8  between 5 and 13
+  16  between 13 and 29
+  25  between 169 and 194
+  39  between 194 and 233
+  55  between 34 and 89
+odd largest entries: 64886, residues mod 4: [(1, 64886)]
+even largest entries: 21630, residues mod 32: [(2, 21630)]
+time: 0.3 s

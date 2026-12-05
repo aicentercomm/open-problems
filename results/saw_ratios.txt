@@ -1,0 +1,18 @@
+table: c_n for n = 0..79;  c_79 = 10194710293557466193787900071923676
+direct enumeration (n = 0..25) agrees with the table: True
+smallest ratio for 1 <= n <= 78: r_77 = 2.649415
+margin over the estimate mu = 2.6381585303279: 0.01126
+every ratio exceeds the estimate: True
+rigorous for mu <= 2.679192495 (Ponitz-Tittmann 2000): n = 1-18, 20, 22
+rigorous for mu <= 2.662342426 (Couronne 2022): n = 1-34, 36
+n * (r_n / mu - 1) for selected n (prediction: tends to 11/32 = 0.34375):
+  n = 10   r_n = 2.727710   0.3394
+  n = 11   r_n = 2.701194   0.2628
+  n = 20   r_n = 2.683317   0.3423
+  n = 21   r_n = 2.675417   0.2966
+  n = 40   r_n = 2.660857   0.3442
+  n = 41   r_n = 2.658572   0.3172
+  n = 60   r_n = 2.653309   0.3446
+  n = 61   r_n = 2.652217   0.3251
+  n = 77   r_n = 2.649415   0.3285
+  n = 78   r_n = 2.649816   0.3447
