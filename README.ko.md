@@ -79,3 +79,7 @@ English: [README.md](README.md)
 ## 인용
 
 [`CITATION.cff`](CITATION.cff) 참고.
+
+## 라이선스
+
+`code/`와 `lean/`의 코드는 MIT License, 글과 논문과 결과 기록은 Creative Commons Attribution 4.0 International (CC BY 4.0)이다. [`LICENSE.md`](LICENSE.md) 참고.

@@ -79,3 +79,7 @@ If you know a reference where one of these statements already appears, a counter
 ## How to cite
 
 See [`CITATION.cff`](CITATION.cff).
+
+## License
+
+Code in `code/` and `lean/`: MIT License. Text, paper and result logs: Creative Commons Attribution 4.0 International (CC BY 4.0). See [`LICENSE.md`](LICENSE.md).

@@ -6,6 +6,9 @@ authors:
 date-released: 2026-12-05
 url: "https://github.com/aicentercomm/open-problems"
 repository-code: "https://github.com/aicentercomm/open-problems"
+license:
+  - MIT
+  - CC-BY-4.0
 abstract: "Two conjectures and one question, each with reproducible numerical evidence and a formal statement in Lean 4 with Mathlib: a monotonicity conjecture for self-avoiding walks on the square lattice, polynomial-time search for Goldbach partitions, and near pairs of Markov numbers. Drafted and re-examined with an AI system (Claude)."
 keywords:
   - self-avoiding walk
